@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Alimentation : Savoir équilibrer sans se priver</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top left, #ffe9c7, #f3f4f6, #e0f7f4);
+      color: #111827;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 900px;
+      padding: 1.5rem;
+    }
+
+    .card {
+      background: #ffffffcc;
+      backdrop-filter: blur(12px);
+      border-radius: 1.5rem;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+      padding: 1.75rem;
+    }
+
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .game-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-top: 0.25rem;
+    }
+
+    .progress {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.4rem;
+      min-width: 180px;
+    }
+
+    .progress-text {
+      font-size: 0.9rem;
+      color: #4b5563;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #22d3ee);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .score-chip {
+      padding: 0.25rem 0.8rem;
+      background: #ecfdf5;
+      color: #15803d;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .situation-card {
+      background: #f9fafb;
+      border-radius: 1.25rem;
+      padding: 1.25rem 1.5rem;
+      border: 1px solid #e5e7eb;
+      margin-bottom: 1.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .situation-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9ca3af;
+      margin-bottom: 0.4rem;
+    }
+
+    .situation-text {
+      font-size: 1.05rem;
+      line-height: 1.5;
+      color: #111827;
+    }
+
+    .token-row-title {
+      font-size: 0.9rem;
+      color: #4b5563;
+      margin-bottom: 0.3rem;
+    }
+
+    .tokens-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .token {
+      flex: 1 1 150px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+      text-align: center;
+      white-space: normal;
+    }
+
+    .token span {
+      font-size: 1.1rem;
+      margin-right: 0.35rem;
+    }
+
+    .token-good {
+      background: #dcfce7;
+      border-color: #22c55e33;
+    }
+
+    .token-mid {
+      background: #fef9c3;
+      border-color: #eab30833;
+    }
+
+    .token-bad {
+      background: #fee2e2;
+      border-color: #ef444433;
+    }
+
+    .token:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+    }
+
+    .token.disabled {
+      opacity: 0.6;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .token.correct {
+      background: #22c55e;
+      color: white;
+      border-color: #16a34a;
+    }
+
+    .token.incorrect {
+      background: #ef4444;
+      color: white;
+      border-color: #b91c1c;
+    }
+
+    .feedback {
+      font-size: 0.92rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 0.9rem;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      display: none;
+      margin-bottom: 0.6rem;
+    }
+
+    .controls-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 0.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 0.6rem 1.3rem;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+      gap: 0.4rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #22c55e, #22d3ee);
+      color: white;
+      box-shadow: 0 10px 24px rgba(34, 197, 94, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(15, 118, 110, 0.45);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-secondary:hover {
+      background: #d1d5db;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Intro modal */
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+    }
+
+    .modal {
+      background: #f9fafb;
+      border-radius: 1.5rem;
+      max-width: 960px;
+      width: 92%;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.5);
+      overflow: hidden;
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .modal-media {
+      flex: 1 1 260px;
+      min-width: 260px;
+      background: #111827;
+    }
+
+    .modal-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-content {
+      flex: 1 1 320px;
+      padding: 1.5rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .modal-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .modal-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .modal-logo {
+      height: 44px;
+      width: auto;
+    }
+
+    .modal-text-group {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #4b5563;
+    }
+
+    .modal-list {
+      margin-top: 0.35rem;
+      padding-left: 1rem;
+    }
+
+    .modal-list li {
+      margin-bottom: 0.25rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .modal-tagline {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-top: 0.2rem;
+    }
+
+    /* End-game celebration */
+
+    .end-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(34, 197, 94, 0.25), rgba(15, 23, 42, 0.9));
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      color: white;
+    }
+
+    .end-card {
+      background: rgba(17, 24, 39, 0.78);
+      backdrop-filter: blur(14px);
+      border-radius: 1.7rem;
+      padding: 1.8rem 2rem;
+      max-width: 480px;
+      width: 90%;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .end-card::before {
+      content: "";
+      position: absolute;
+      inset: -50%;
+      background: conic-gradient(
+        from 0deg,
+        rgba(34, 197, 94, 0.8),
+        rgba(56, 189, 248, 0.8),
+        rgba(244, 63, 94, 0.8),
+        rgba(251, 191, 36, 0.8),
+        rgba(34, 197, 94, 0.8)
+      );
+      opacity: 0.4;
+      animation: rotate 16s linear infinite;
+      z-index: -2;
+    }
+
+    .end-card::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.96), rgba(17, 24, 39, 0.98));
+      border-radius: inherit;
+      z-index: -1;
+    }
+
+    .end-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+      animation: pop 0.7s ease-out forwards;
+    }
+
+    .end-subtitle {
+      font-size: 0.95rem;
+      color: #e5e7eb;
+      margin-bottom: 0.7rem;
+    }
+
+    .end-score {
+      font-size: 1.05rem;
+      margin-bottom: 1rem;
+    }
+
+    .end-emoji {
+      font-size: 2.5rem;
+      margin-bottom: 0.4rem;
+      animation: bounce 1.1s ease-in-out infinite;
+    }
+
+    .confetti {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 8px;
+      height: 14px;
+      background: white;
+      border-radius: 3px;
+      opacity: 0.9;
+      animation: fall 2.6s linear infinite;
+    }
+
+    @keyframes rotate {
+      to {
+        transform: rotate(1turn);
+      }
+    }
+
+    @keyframes pop {
+      0% {
+        transform: scale(0.4);
+        opacity: 0;
+      }
+      60% {
+        transform: scale(1.05);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes bounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-120%) rotateZ(0deg);
+      }
+      100% {
+        transform: translateY(120vh) rotateZ(360deg);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .card {
+        padding: 1.25rem;
+      }
+      .modal {
+        flex-direction: column;
+      }
+      .modal-content {
+        padding: 1.25rem 1.25rem 1.4rem;
+      }
+      .modal-media {
+        max-height: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Intro modal -->
+  <div class="overlay" id="introOverlay">
+    <div class="modal">
+      <div class="modal-media">
+        <!-- La vidéo se lance automatiquement au chargement de la page -->
+        <video id="introVideo" src="intro-coordiab.mp4" autoplay muted controls></video>
+        <!-- NOTE :
+             "muted" permet à la plupart des navigateurs d'autoriser l'autoplay.
+             Le son peut être activé par l'utilisateur via les contrôles. -->
+      </div>
+      <div class="modal-content">
+        <div class="modal-header-row">
+          <div>
+            <div class="modal-title">Alimentation : les régimes</div>
+            <div class="modal-tagline">Savoir équilibrer sans se priver</div>
+          </div>
+          <img src="logo-coordiab.png" alt="Logo Coordiab" class="modal-logo" />
+        </div>
+
+        <div class="modal-text-group">
+          <strong>Objectif du jeu</strong><br />
+          Identifier les comportements alimentaires équilibrés et repérer les idées reçues ou les régimes trop restrictifs,
+          pour apprendre à <strong>se faire plaisir</strong> tout en respectant l’équilibre de son alimentation.
+        </div>
+
+        <div class="modal-text-group">
+          <strong>Règles simples</strong>
+          <ul class="modal-list">
+            <li>Une carte présente une situation du quotidien en lien avec les régimes.</li>
+            <li>Choisissez le <strong>jeton de réponse</strong> qui correspond le mieux à la situation.</li>
+            <li>Le jeu vous indique si la réponse est adaptée et vous donne une explication.</li>
+            <li>À la fin, un score et un message de félicitations apparaissent.</li>
+          </ul>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-secondary" id="skipIntroBtn">
+            Passer l'introduction
+          </button>
+          <button class="btn btn-primary" id="startGameBtn">
+            Lancer l'activité
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- End-game celebration -->
+  <div class="end-overlay" id="endOverlay">
+    <div class="end-card">
+      <div class="confetti" id="confettiContainer"></div>
+      <div class="end-emoji">🎉</div>
+      <div class="end-title">Bravo&nbsp;!</div>
+      <div class="end-subtitle">Vous avez terminé le jeu « Alimentation : les régimes »</div>
+      <div class="end-score" id="endScoreText"></div>
+      <button class="btn btn-primary" id="restartBtn">Rejouer l'activité</button>
+    </div>
+  </div>
+
+  <!-- Main game -->
+  <div class="game-container">
+    <div class="card">
+      <header class="game-header">
+        <div>
+          <div class="game-title">Alimentation : les régimes</div>
+          <div class="subtitle">Savoir équilibrer sans se priver</div>
+        </div>
+        <div class="progress">
+          <span class="score-chip" id="scoreChip">Score : 0</span>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-text" id="progressText">Carte 1 / 1</div>
+        </div>
+      </header>
+
+      <section class="situation-card">
+        <div class="situation-label">Carte situation</div>
+        <div class="situation-text" id="situationText">
+          <!-- Situation injectée en JS -->
+        </div>
+      </section>
+
+      <section>
+        <div class="token-row-title">Choisissez un jeton de réponse&nbsp;:</div>
+        <div class="tokens-row">
+          <button class="token token-good" data-token-id="equilibre">
+            <span>✅</span>Choix équilibré
+          </button>
+          <button class="token token-mid" data-token-id="ameliore">
+            <span>⚖️</span>À améliorer
+          </button>
+          <button class="token token-bad" data-token-id="restrictif">
+            <span>🚫</span>Idée reçue / trop restrictif
+          </button>
+        </div>
+        <div class="feedback" id="feedbackBox"></div>
+      </section>
+
+      <div class="controls-row">
+        <button class="btn btn-primary" id="nextBtn" disabled>
+          Carte suivante
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- DATA ---
+
+   const situations = [
+  {
+    text:
+      "Vous venez d’apprendre que vous êtes diabétique de type 2. Vous décidez de supprimer d’un coup tous les aliments que vous aimez : pain, fromage, chocolat, desserts…",
+    correctToken: "restrictif",
+    explanation:
+      "Avec un diabète de type 2, il n’est pas nécessaire d’interdire tous les aliments plaisir. L’objectif est de trouver un équilibre et de gérer les quantités, pas de se priver de tout."
+  },
+  {
+    text:
+      "Au petit-déjeuner, vous prenez : une boisson chaude non sucrée, un yaourt nature, un fruit et une tranche de pain avec un peu de beurre.",
+    correctToken: "equilibre",
+    explanation:
+      "Ce petit-déjeuner est globalement adapté au diabète de type 2 : il apporte des glucides, des protéines et un peu de matière grasse. On peut ajuster les quantités selon votre faim et vos objectifs."
+  },
+  {
+    text:
+      "Pour ‘bien contrôler votre diabète’, vous décidez de ne plus manger de féculents du tout (pain, pâtes, riz, pommes de terre…).",
+    correctToken: "restrictif",
+    explanation:
+      "Les féculents ont leur place même avec un diabète de type 2. Ils apportent de l’énergie. On cherche surtout à adapter la quantité et la fréquence, plutôt qu’à les supprimer complètement."
+  },
+  {
+    text:
+      "Vous buvez régulièrement des sodas et des jus de fruits sucrés. On vous propose de les remplacer peu à peu par de l’eau, des eaux aromatisées maison ou du thé non sucré.",
+    correctToken: "equilibre",
+    explanation:
+      "Limiter les boissons sucrées est un point clé pour la glycémie et le poids dans le diabète de type 2. Les remplacer progressivement par des boissons non sucrées est une très bonne stratégie."
+  },
+  {
+    text:
+      "Vous pensez que les fruits sont ‘interdits’ parce qu’ils contiennent du sucre, et vous arrêtez d’en manger complètement.",
+    correctToken: "restrictif",
+    explanation:
+      "Les fruits contiennent du sucre, mais aussi des fibres, vitamines et minéraux. Ils ont leur place dans le diabète de type 2, en quantité adaptée et répartis dans la journée."
+  },
+  {
+    text:
+      "Chaque après-midi, sans vraiment avoir faim, vous mangez des biscuits devant la télévision par habitude.",
+    correctToken: "ameliore",
+    explanation:
+      "Ce n’est pas un plaisir occasionnel, mais une habitude répétée sans faim réelle. On peut chercher à limiter cette habitude ou à la remplacer par une collation plus adaptée ou une autre activité."
+  },
+  {
+    text:
+      "Un jour de fête (anniversaire, repas de famille), vous prenez un dessert qui vous fait plaisir et vous veillez à ce que le reste de la journée reste plutôt équilibré.",
+    correctToken: "equilibre",
+    explanation:
+      "Même avec un diabète de type 2, les occasions festives sont possibles. L’équilibre se joue sur l’ensemble de la journée ou de la semaine, pas sur un seul dessert."
+  },
+  {
+    text:
+      "Vous sautez le petit-déjeuner pour ‘économiser des calories’ et espérer faire baisser plus vite votre glycémie.",
+    correctToken: "restrictif",
+    explanation:
+      "Sauter un repas peut favoriser les fringales et des prises alimentaires plus importantes plus tard. Un petit-déjeuner simple et adapté est souvent préférable."
+  },
+  {
+    text:
+      "Vous avez souvent très faim vers 17 h. Sur les conseils de l’équipe soignante, vous ajoutez une collation structurée (fruit, yaourt nature, poignée d’oléagineux).",
+    correctToken: "equilibre",
+    explanation:
+      "Adapter vos prises alimentaires à votre faim et à votre traitement peut aider à mieux équilibrer votre diabète. Une collation structurée vaut mieux que du grignotage sucré non planifié."
+  },
+  {
+    text:
+      "Avant l’été, vous envisagez un régime très strict, à moins de 800 kcal par jour, sans en parler à l’équipe soignante.",
+    correctToken: "restrictif",
+    explanation:
+      "Les régimes très hypocaloriques doivent être encadrés, surtout en cas de diabète et de traitement. Une perte de poids progressive, accompagnée par l’équipe soignante, est plus sûre et plus durable."
+  }
+];
+
+
+    const tokens = {
+      equilibre: "Choix équilibré",
+      ameliore: "À améliorer",
+      restrictif: "Idée reçue / trop restrictif"
+    };
+
+    // --- STATE ---
+
+    let currentIndex = 0;
+    let score = 0;
+    let hasAnsweredCurrent = false;
+
+    // --- DOM ELEMENTS ---
+
+    const situationTextEl = document.getElementById("situationText");
+    const feedbackBoxEl = document.getElementById("feedbackBox");
+    const nextBtnEl = document.getElementById("nextBtn");
+    const scoreChipEl = document.getElementById("scoreChip");
+    const progressFillEl = document.getElementById("progressFill");
+    const progressTextEl = document.getElementById("progressText");
+    const tokenButtons = document.querySelectorAll(".token");
+
+    const introOverlay = document.getElementById("introOverlay");
+    const introVideo = document.getElementById("introVideo");
+    const startGameBtn = document.getElementById("startGameBtn");
+    const skipIntroBtn = document.getElementById("skipIntroBtn");
+
+    const endOverlay = document.getElementById("endOverlay");
+    const endScoreText = document.getElementById("endScoreText");
+    const restartBtn = document.getElementById("restartBtn");
+    const confettiContainer = document.getElementById("confettiContainer");
+
+    // --- FUNCTIONS ---
+
+    function updateProgress() {
+      const total = situations.length;
+      const current = currentIndex + 1;
+      progressTextEl.textContent = `Carte ${current} / ${total}`;
+      const percent = (current / total) * 100;
+      progressFillEl.style.width = percent + "%";
+      scoreChipEl.textContent = `Score : ${score}`;
+    }
+
+    function loadSituation() {
+      const situation = situations[currentIndex];
+      situationTextEl.textContent = situation.text;
+      feedbackBoxEl.style.display = "none";
+      feedbackBoxEl.textContent = "";
+      hasAnsweredCurrent = false;
+      nextBtnEl.disabled = true;
+      tokenButtons.forEach(btn => {
+        btn.classList.remove("disabled", "correct", "incorrect");
+      });
+      updateProgress();
+    }
+
+    function handleTokenClick(clickedBtn) {
+      if (hasAnsweredCurrent) return;
+
+      const selectedTokenId = clickedBtn.getAttribute("data-token-id");
+      const currentSituation = situations[currentIndex];
+
+      hasAnsweredCurrent = true;
+      tokenButtons.forEach(btn => btn.classList.add("disabled"));
+
+      if (selectedTokenId === currentSituation.correctToken) {
+        score++;
+        clickedBtn.classList.add("correct");
+        feedbackBoxEl.textContent = "✅ Bonne réponse ! " + currentSituation.explanation;
+      } else {
+        clickedBtn.classList.add("incorrect");
+        feedbackBoxEl.textContent =
+          "ℹ️ Ce n'est pas la réponse la plus adaptée. " + currentSituation.explanation;
+      }
+
+      feedbackBoxEl.style.display = "block";
+      scoreChipEl.textContent = `Score : ${score}`;
+
+      if (currentIndex < situations.length - 1) {
+        nextBtnEl.textContent = "Carte suivante";
+        nextBtnEl.disabled = false;
+      } else {
+        nextBtnEl.textContent = "Voir le résultat";
+        nextBtnEl.disabled = false;
+      }
+    }
+
+    function showEndOverlay() {
+      const total = situations.length;
+      endScoreText.textContent = `Vous avez obtenu ${score} bonne(s) réponse(s) sur ${total}.`;
+      endOverlay.style.display = "flex";
+      generateConfetti();
+    }
+
+    function resetGame() {
+      score = 0;
+      currentIndex = 0;
+      endOverlay.style.display = "none";
+      // nettoyer confettis
+      confettiContainer.innerHTML = "";
+      loadSituation();
+    }
+
+    function generateConfetti() {
+      const pieces = 80;
+      const colors = ["#facc15", "#22c55e", "#38bdf8", "#fb7185", "#a855f7", "#f97316"];
+      for (let i = 0; i < pieces; i++) {
+        const piece = document.createElement("div");
+        piece.classList.add("confetti-piece");
+        const left = Math.random() * 100;
+        const delay = Math.random() * 2.5;
+        const duration = 2 + Math.random() * 1.5;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.left = left + "%";
+        piece.style.backgroundColor = color;
+        piece.style.animationDuration = duration + "s";
+        piece.style.animationDelay = delay + "s";
+        confettiContainer.appendChild(piece);
+      }
+    }
+
+    // --- EVENT LISTENERS ---
+
+    tokenButtons.forEach(btn => {
+      btn.addEventListener("click", () => handleTokenClick(btn));
+    });
+
+    nextBtnEl.addEventListener("click", () => {
+      if (currentIndex < situations.length - 1) {
+        currentIndex++;
+        loadSituation();
+      } else {
+        showEndOverlay();
+      }
+    });
+
+    restartBtn.addEventListener("click", () => {
+      resetGame();
+    });
+
+    startGameBtn.addEventListener("click", () => {
+      introOverlay.style.display = "none";
+      if (!introVideo.paused) introVideo.pause();
+    });
+
+    skipIntroBtn.addEventListener("click", () => {
+      introOverlay.style.display = "none";
+      if (!introVideo.paused) introVideo.pause();
+    });
+
+    window.addEventListener("load", () => {
+      // Tentative de lecture automatique (au cas où l'attribut autoplay serait bloqué)
+      if (introVideo) {
+        introVideo
+          .play()
+          .catch(() => {
+            // Certains navigateurs peuvent exiger une action de l'utilisateur pour le son.
+            // La vidéo apparaîtra quand même avec le bouton Lecture.
+          });
+      }
+      loadSituation();
+    });
+  </script>
+</body>
+</html>
